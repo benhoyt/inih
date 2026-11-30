@@ -95,10 +95,22 @@ INI_API int64_t INIReader::GetInteger64(const string& section, const string& nam
     return end > value ? n : default_value;
 }
 
+// Return true if the first non-whitespace character is '-'. strtoul() and
+// strtoull() accept a leading minus sign and return the negated value modulo
+// 2**N, so the unsigned getters have to reject it themselves.
+static bool HasMinusSign(const char* value)
+{
+    while (*value && ::isspace(static_cast<unsigned char>(*value)))
+        value++;
+    return *value == '-';
+}
+
 unsigned long INIReader::GetUnsigned(const string& section, const string& name, unsigned long default_value) const
 {
     string valstr = Get(section, name, "");
     const char* value = valstr.c_str();
+    if (HasMinusSign(value))
+        return default_value;
     char* end;
     // This parses "1234" (decimal) and also "0x4D2" (hex)
     unsigned long n = strtoul(value, &end, 0);
@@ -109,6 +121,8 @@ INI_API uint64_t INIReader::GetUnsigned64(const string& section, const string& n
 {
     string valstr = Get(section, name, "");
     const char* value = valstr.c_str();
+    if (HasMinusSign(value))
+        return default_value;
     char* end;
     // This parses "1234" (decimal) and also "0x4D2" (hex)
     uint64_t n = strtoull(value, &end, 0);
