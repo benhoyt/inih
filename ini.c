@@ -119,7 +119,7 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
     int lineno = 0;
     int error = 0;
     char abyss[16];  /* Used to consume input when a line is too long. */
-    size_t abyss_len;
+    int cut_short;   /* Line didn't fit in the buffer. */
 
     assert(reader != NULL);
     assert(stream != NULL);
@@ -138,13 +138,19 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
 #define HANDLER(u, s, n, v) handler(u, s, n, v)
 #endif
 
-    /* Scan through stream line by line */
+    /* Scan through stream line by line. The reader NUL-terminates just after
+       the last byte it stored, so a non-NUL marker in the buffer's final byte
+       survives unless a read filled the buffer. That is what distinguishes a
+       line that was cut off from one that fitted: strlen() cannot, because a
+       NUL byte in the input stops it before the bytes the reader stored. */
+    line[max_line - 1] = '\x01';
     while (reader(line, (int)max_line, stream) != NULL) {
         offset = strlen(line);
+        cut_short = line[max_line - 1] == '\0' &&
+                    line[max_line - 2] != '\n';
 
 #if INI_ALLOW_REALLOC && !INI_USE_STACK
-        while (max_line < INI_MAX_LINE &&
-               offset == max_line - 1 && line[offset - 1] != '\n') {
+        while (max_line < INI_MAX_LINE && cut_short) {
             max_line *= 2;
             if (max_line > INI_MAX_LINE)
                 max_line = INI_MAX_LINE;
@@ -154,21 +160,28 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
                 return -2;
             }
             line = new_line;
+            line[max_line - 1] = '\x01';
             if (reader(line + offset, (int)(max_line - offset), stream) == NULL)
                 break;
             offset += strlen(line + offset);
+            cut_short = line[max_line - 1] == '\0' &&
+                        line[max_line - 2] != '\n';
         }
 #endif
 
         lineno++;
 
-        /* If line exceeded INI_MAX_LINE bytes, discard till end of line. */
-        if (offset == max_line - 1 && line[offset - 1] != '\n') {
-            while (reader(abyss, sizeof(abyss), stream) != NULL) {
+        /* If the line didn't fit, discard the rest of it. */
+        if (cut_short) {
+            for (;;) {
+                /* Zero abyss and scan all of it: strlen() would stop at a
+                   NUL in the discarded text and miss the newline after it. */
+                memset(abyss, 0, sizeof(abyss));
+                if (reader(abyss, sizeof(abyss), stream) == NULL)
+                    break;
                 if (!error)
                     error = lineno;
-                abyss_len = strlen(abyss);
-                if (abyss_len > 0 && abyss[abyss_len - 1] == '\n')
+                if (memchr(abyss, '\n', sizeof(abyss)) != NULL)
                     break;
             }
         }
@@ -260,6 +273,8 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
         if (error)
             break;
 #endif
+
+        line[max_line - 1] = '\x01';
     }
 
 #if !INI_USE_STACK
