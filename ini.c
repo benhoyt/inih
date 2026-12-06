@@ -171,6 +171,11 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
                 if (abyss_len > 0 && abyss[abyss_len - 1] == '\n')
                     break;
             }
+#if INI_STOP_ON_FIRST_ERROR
+            /* Don't pass the truncated line to the handler. */
+            if (error)
+                break;
+#endif
         }
 
         start = line;

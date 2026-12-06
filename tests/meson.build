@@ -9,6 +9,7 @@ tests = {
   'single': { 'args': ['-DINI_ALLOW_MULTILINE=0'] },
   'disallow_inline_comments': { 'args': ['-DINI_ALLOW_INLINE_COMMENTS=0'] },
   'stop_on_first_error': { 'args': ['-DINI_STOP_ON_FIRST_ERROR=1'] },
+  'stop_on_first_error_max_line': { 'args': ['-DINI_STOP_ON_FIRST_ERROR=1', '-DINI_MAX_LINE=20'] },
   'handler_lineno': { 'args': ['-DINI_HANDLER_LINENO=1'] },
   'string': { 'src': 'unittest_string.c', 'args': ['-DINI_MAX_LINE=20'] },
   'heap': { 'args': ['-DINI_USE_STACK=0'] },
