@@ -1,10 +1,22 @@
 // Example that shows simple usage of the INIReader class
 
+#include <cassert>
 #include <iostream>
 #include "../cpp/INIReader.h"
 
 int main()
 {
+    const char section_names[] = "[service=blue]\nport=8080\n[service]\nport=80\n[path\\name]\nkey=value\n";
+    INIReader distinct(section_names, sizeof(section_names) - 1);
+    assert(distinct.ParseError() == 0);
+    assert(distinct.Get("SERVICE=BLUE", "PORT", "") == "8080");
+    assert(distinct.Get("service", "port", "") == "80");
+    assert(!distinct.HasValue("service", "blue=port"));
+    assert(distinct.HasSection("service=blue"));
+    assert(distinct.Keys("service") == std::vector<std::string>{"port"});
+    assert(distinct.Get("path\\name", "key", "") == "value");
+    assert((distinct.Sections() == std::vector<std::string>{"path\\name", "service", "service=blue"}));
+
     INIReader reader("../examples/test.ini");
 
     if (reader.ParseError() < 0) {

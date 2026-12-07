@@ -142,9 +142,16 @@ std::vector<string> INIReader::Sections() const
 {
     std::set<string> sectionSet;
     for (std::map<string, string>::const_iterator it = _values.begin(); it != _values.end(); ++it) {
-        size_t pos = it->first.find('=');
-        if (pos != string::npos) {
-            sectionSet.insert(it->first.substr(0, pos));
+        string section;
+        for (size_t pos = 0; pos < it->first.size(); ++pos) {
+            char ch = it->first[pos];
+            if (ch == '=') {
+                sectionSet.insert(section);
+                break;
+            }
+            if (ch == '\\' && pos + 1 < it->first.size())
+                ch = it->first[++pos];
+            section += ch;
         }
     }
     return std::vector<string>(sectionSet.begin(), sectionSet.end());
@@ -180,7 +187,15 @@ bool INIReader::HasValue(const string& section, const string& name) const
 
 string INIReader::MakeKey(const string& section, const string& name)
 {
-    string key = section + "=" + name;
+    string key;
+    // Escape the separator and escape character within section names.
+    for (char ch : section) {
+        if (ch == '=' || ch == '\\')
+            key += '\\';
+        key += ch;
+    }
+    key += '=';
+    key += name;
     // Convert to lower case to make section/name lookups case-insensitive
     std::transform(key.begin(), key.end(), key.begin(),
         [](const unsigned char& ch) { return static_cast<unsigned char>(::tolower(ch)); });
