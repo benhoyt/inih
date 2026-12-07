@@ -172,7 +172,7 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
                     break;
             }
 #if INI_STOP_ON_FIRST_ERROR
-            /* Don't pass the truncated line to the handler. */
+            /* Stop before passing the truncated line to the handler. */
             if (error)
                 break;
 #endif
