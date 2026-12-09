@@ -1,0 +1,4 @@
+initial_malloc_failure: result=-2 callbacks=0 reallocs=0 live=0
+first_realloc_failure: result=-2 callbacks=0 reallocs=1 live=0
+second_realloc_failure: result=-2 callbacks=0 reallocs=2 live=0
+success_after_failures: result=0 callbacks=1 reallocs=2 live=0

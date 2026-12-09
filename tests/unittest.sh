@@ -71,3 +71,7 @@ rm -f unittest_alloc
 $CC ../ini.c unittest_file_error.c -o unittest_file_error
 ./unittest_file_error > baseline_file_error.txt
 rm -f unittest_file_error
+
+$CC -DINI_CUSTOM_ALLOCATOR=1 -DINI_USE_STACK=0 -DINI_ALLOW_REALLOC=1 -DINI_INITIAL_ALLOC=12 ../ini.c unittest_alloc_failures.c -o unittest_alloc_failures
+./unittest_alloc_failures > baseline_alloc_failures.txt
+rm -f unittest_alloc_failures
