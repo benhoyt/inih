@@ -10,6 +10,8 @@ You can also call `ini_parse_file()` to parse directly from a `FILE*` object, `i
 
 Download a release, browse the source, or read about [how to use inih in a DRY style](http://blog.brush.co.nz/2009/08/xmacros/) with X-Macros.
 
+**Currently only collaborators on the project can open PRs.** I made this change to avoid huge swaths of AI contributions. Not all of them were bad, but most were to handle rare edge cases that just added too much complexity, and I want to keep inih simple.
+
 
 ## Compile-time options ##
 
