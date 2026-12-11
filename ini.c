@@ -101,7 +101,10 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
     size_t max_line = INI_MAX_LINE;
 #else
     char* line;
-    size_t max_line = INI_INITIAL_ALLOC;
+    /* INI_MAX_LINE caps the line length for the heap buffer too, so don't
+       start above it. */
+    size_t max_line = INI_INITIAL_ALLOC < INI_MAX_LINE ?
+                      INI_INITIAL_ALLOC : INI_MAX_LINE;
 #endif
 #if INI_ALLOW_REALLOC && !INI_USE_STACK
     char* new_line;
@@ -126,7 +129,7 @@ int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,
     assert(handler != NULL);
 
 #if !INI_USE_STACK
-    line = (char*)ini_malloc(INI_INITIAL_ALLOC);
+    line = (char*)ini_malloc(max_line);
     if (!line) {
         return -2;
     }

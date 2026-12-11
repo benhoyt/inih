@@ -14,6 +14,7 @@ tests = {
   'string': { 'src': 'unittest_string.c', 'args': ['-DINI_MAX_LINE=20'] },
   'heap': { 'args': ['-DINI_USE_STACK=0'] },
   'heap_max_line': { 'args': ['-DINI_USE_STACK=0', '-DINI_MAX_LINE=20', '-DINI_INITIAL_ALLOC=20'] },
+  'heap_max_line_default_alloc': { 'args': ['-DINI_USE_STACK=0', '-DINI_MAX_LINE=20'] },
   'heap_realloc': { 'args': ['-DINI_USE_STACK=0', '-DINI_ALLOW_REALLOC=1', '-DINI_INITIAL_ALLOC=5'] },
   'heap_realloc_max_line': { 'args': ['-DINI_USE_STACK=0', '-DINI_MAX_LINE=20', '-DINI_ALLOW_REALLOC=1', '-DINI_INITIAL_ALLOC=5'] },
   'heap_string': { 'src': 'unittest_string.c', 'args': ['-DINI_USE_STACK=0', '-DINI_MAX_LINE=20', '-DINI_INITIAL_ALLOC=20'] },

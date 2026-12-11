@@ -44,6 +44,10 @@ $CC ../ini.c -DINI_USE_STACK=0 -DINI_MAX_LINE=20 -DINI_INITIAL_ALLOC=20 unittest
 ./unittest_heap_max_line > baseline_heap_max_line.txt
 rm -f unittest_heap_max_line
 
+$CC ../ini.c -DINI_USE_STACK=0 -DINI_MAX_LINE=20 unittest.c -o unittest_heap_max_line_default_alloc
+./unittest_heap_max_line_default_alloc > baseline_heap_max_line_default_alloc.txt
+rm -f unittest_heap_max_line_default_alloc
+
 $CC ../ini.c -DINI_USE_STACK=0 -DINI_ALLOW_REALLOC=1 -DINI_INITIAL_ALLOC=5 unittest.c -o unittest_heap_realloc
 ./unittest_heap_realloc > baseline_heap_realloc.txt
 rm -f unittest_heap_realloc
